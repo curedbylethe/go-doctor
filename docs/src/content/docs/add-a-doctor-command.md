@@ -3,7 +3,11 @@ title: Add a doctor command
 description: Extend a Go CLI with an environment check and text or JSON output.
 ---
 
-This example adds a `doctor` subcommand to a CLI that already handles `version`. The check looks for `config.toml` in the current directory and reports whether it is a regular file. Follow the [setup instructions](../) in your module before adding the code.
+This example adds a `doctor` subcommand to a CLI that already handles `version`. The check looks for `config.toml` in the current directory and reports whether it is a regular file. In your existing CLI module, install the development version from `main`:
+
+```sh
+go get github.com/curedbylethe/go-doctor@main
+```
 
 ## Record findings
 
