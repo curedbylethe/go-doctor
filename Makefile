@@ -11,6 +11,7 @@ verify-go:
 
 verify-compatibility:
 	node scripts/check-compatibility.mjs
+	go mod tidy -diff
 
 verify-docs:
 	cd docs && npm ci && npm run build
