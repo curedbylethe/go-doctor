@@ -1,0 +1,7 @@
+extends: existence
+scope: link
+message: "Name the destination of this link."
+level: warning
+ignorecase: true
+tokens:
+  - '^(here|click here|learn more|read more|link)$'

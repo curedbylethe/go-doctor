@@ -1,0 +1,11 @@
+extends: existence
+message: "Replace '%s' with a direct instruction or a specific result."
+level: suggestion
+ignorecase: true
+tokens:
+  - simply
+  - easily
+  - in order to
+  - it is important to
+  - as expected
+  - works correctly
