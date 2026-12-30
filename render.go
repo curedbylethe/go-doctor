@@ -28,8 +28,8 @@ type Options struct {
 	// wider than the available space occupies its own line.
 	Width int
 
-	// Color controls ANSI color on status labels. Auto honors NO_COLOR
-	// when it has a nonempty value.
+	// Color controls ANSI color on status labels and bold text on headings.
+	// Auto honors NO_COLOR when it has a nonempty value.
 	Color Mode
 
 	// Unicode controls the symbols alongside the status labels. It does
@@ -37,12 +37,14 @@ type Options struct {
 	Unicode Mode
 }
 
+const ansiBold = "1"
+
 // Render writes d as text and returns any write error.
 func (o Options) Render(w io.Writer, d *Report) error {
 	settings := o.settings(w)
 	r := textRenderer{width: settings.width}
 	if d.title != "" {
-		r.line("", "", d.title)
+		r.styledLine(d.title, settings.color, ansiBold)
 	}
 
 	var section string
@@ -55,7 +57,7 @@ func (o Options) Render(w io.Writer, d *Report) error {
 			}
 			section = finding.Section
 			if section != "" {
-				r.line("", "", section)
+				r.styledLine(section, settings.color, ansiBold)
 			}
 		}
 
@@ -118,10 +120,25 @@ func findingText(f findingData) string {
 
 func summary(counts map[status]int) string {
 	var parts []string
-	for _, level := range [...]status{pass, warn, fail, skip, info} {
-		if n := counts[level]; n > 0 {
-			parts = append(parts, strconv.Itoa(n)+" "+string(level))
+	for _, entry := range [...]struct {
+		level status
+		label string
+	}{
+		{pass, "passed"},
+		{warn, "warning"},
+		{fail, "failed"},
+		{skip, "skipped"},
+		{info, "info"},
+	} {
+		n := counts[entry.level]
+		if n == 0 {
+			continue
 		}
+		label := entry.label
+		if entry.level == warn && n > 1 {
+			label = "warnings"
+		}
+		parts = append(parts, strconv.Itoa(n)+" "+label)
 	}
 	if len(parts) == 0 {
 		return "Summary: no findings"
@@ -151,9 +168,13 @@ func (r *textRenderer) notes(indent string, f findingData) {
 }
 
 func (r *textRenderer) styledLine(text string, color bool, ansi string) {
-	for line := range wrapLine(text, r.width) {
-		r.output.WriteString(paint(line, color, ansi))
-		r.output.WriteByte('\n')
+	for paragraph := range strings.SplitSeq(text, "\n") {
+		for line := range wrapLine(paragraph, r.width) {
+			if line != "" {
+				r.output.WriteString(paint(line, color, ansi))
+			}
+			r.output.WriteByte('\n')
+		}
 	}
 }
 

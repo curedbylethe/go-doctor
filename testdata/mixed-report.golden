@@ -1,0 +1,20 @@
+Workspace checks
+
+Tools
+PASS  Git: Available
+      Detail: Version 2.45
+WARN  Cache: Directory is missing
+      Detail: Checked /repo/.cache
+      Detail: Expected access for the current user
+      Fix: Run mkdir -p .cache
+      Fix: Run the setup command again
+
+Access
+FAIL  Session: Expired
+      Detail: The saved session is no longer valid.
+      Registry access requires a current session.
+      Fix: Sign in again
+SKIP  Registry: Waiting for a session
+INFO  Profile: Using the default profile
+
+Summary: 1 passed, 1 warning, 1 failed, 1 skipped, 1 info

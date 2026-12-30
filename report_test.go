@@ -104,7 +104,7 @@ func TestControlsInReportsAndProgress(t *testing.T) {
 	}
 	want := "Workspace\n\nTools\nWARN  Git: Set PATH\n      then retry\n" +
 		"      Detail: Visible link\n      Detail: ASCII\n      Detail: before\n      after\n" +
-		"      Fix: Set PATH\n\nSummary: 1 warn\n"
+		"      Fix: Set PATH\n\nSummary: 1 warning\n"
 	if out.String() != want {
 		t.Fatalf("text = %q, want %q", out.String(), want)
 	}
@@ -115,6 +115,37 @@ func TestControlsInReportsAndProgress(t *testing.T) {
 	}
 	if want := "Checking access now\n"; out.String() != want {
 		t.Fatalf("progress = %q, want %q", out.String(), want)
+	}
+}
+
+func TestMixedReportGolden(t *testing.T) {
+	d := doctor.New("Workspace checks")
+	d.Section("Tools")
+	d.Pass("Git", "Available").Detail("Version 2.45")
+	d.Warn("Cache", "Directory is missing").
+		Detail("Checked /repo/.cache").
+		Detail("Expected access for the current user").
+		Fix("Run mkdir -p .cache").
+		Fix("Run the setup command again")
+	d.Section("Access")
+	d.Fail("Session", "Expired").
+		Detail("The saved session is no longer valid.\nRegistry access requires a current session.").
+		Fix("Sign in again")
+	d.Skip("Registry", "Waiting for a session")
+	d.Info("Profile", "Using the default profile")
+
+	var out bytes.Buffer
+	if err := d.Render(&out); err != nil {
+		t.Fatal(err)
+	}
+	want, err := os.ReadFile("testdata/mixed-report.golden")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A Windows checkout may use CRLF for the golden file.
+	want = bytes.ReplaceAll(want, []byte("\r\n"), []byte("\n"))
+	if !bytes.Equal(out.Bytes(), want) {
+		t.Fatalf("mixed report:\n%s\nwant:\n%s", out.Bytes(), want)
 	}
 }
 
@@ -146,7 +177,7 @@ func TestRedirectedReport(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := "Workspace\n\nWARN  Cache: " + message +
-		"\n\nNetwork\nSKIP  Registry: Offline\n\nINFO  Profile: Default\n\nSummary: 1 warn, 1 skip, 1 info\n"
+		"\n\nNetwork\nSKIP  Registry: Offline\n\nINFO  Profile: Default\n\nSummary: 1 warning, 1 skipped, 1 info\n"
 	if string(got) != want {
 		t.Fatalf("redirected text = %q, want %q", got, want)
 	}

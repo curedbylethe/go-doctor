@@ -51,7 +51,7 @@ func TestNarrowReport(t *testing.T) {
 			const want = "Workspace\n\nTools\n× FAIL  Git: Could not read the\n" +
 				"        configuration\n        Detail: Looked in /repo/config\n\n" +
 				"        The file is missing\n        Fix: Run the setup command\n" +
-				"– SKIP  Registry: Offline\n\nSummary: 1 fail, 1 skip\n"
+				"– SKIP  Registry: Offline\n\nSummary: 1 failed, 1 skipped\n"
 			if out.String() != want {
 				t.Errorf("40-column render = %q, want %q", out.String(), want)
 			}
@@ -62,24 +62,46 @@ func TestNarrowReport(t *testing.T) {
 func TestExplicitModes(t *testing.T) {
 	t.Setenv("NO_COLOR", "1")
 	t.Setenv("TERM", "dumb")
-	d := New("")
+	d := New("Workspace")
+	d.Section("Tools")
 	d.Pass("Git", "Available")
+	const plainHeading = "Workspace\n\nTools\n"
+	const boldHeading = "\x1b[1mWorkspace\x1b[0m\n\n\x1b[1mTools\x1b[0m\n"
 	for _, tc := range []struct {
 		options Options
 		want    string
 	}{
-		{Options{}, "PASS  Git: Available"},
-		{Options{Color: Never, Unicode: Always}, "✓ PASS  Git: Available"},
-		{Options{Color: Always, Unicode: Never}, "\x1b[32mPASS\x1b[0m  Git: Available"},
-		{Options{Color: Always, Unicode: Always}, "\x1b[32m✓ PASS\x1b[0m  Git: Available"},
+		{Options{}, plainHeading + "PASS  Git: Available"},
+		{Options{Color: Never, Unicode: Always}, plainHeading + "✓ PASS  Git: Available"},
+		{Options{Color: Always, Unicode: Never}, boldHeading + "\x1b[32mPASS\x1b[0m  Git: Available"},
+		{Options{Color: Always, Unicode: Always}, boldHeading + "\x1b[32m✓ PASS\x1b[0m  Git: Available"},
 	} {
 		var out strings.Builder
 		if err := tc.options.Render(&out, d); err != nil {
 			t.Fatal(err)
 		}
-		if want := tc.want + "\n\nSummary: 1 pass\n"; out.String() != want {
+		if want := tc.want + "\n\nSummary: 1 passed\n"; out.String() != want {
 			t.Errorf("%+v output = %q, want %q", tc.options, out.String(), want)
 		}
+	}
+}
+
+func TestWrappedBoldHeading(t *testing.T) {
+	d := New("Workspace checks\n\nTools")
+	var out strings.Builder
+	if err := (Options{Width: 12, Color: Always}).Render(&out, d); err != nil {
+		t.Fatal(err)
+	}
+	const want = "\x1b[1mWorkspace\x1b[0m\n\x1b[1mchecks\x1b[0m\n\n\x1b[1mTools\x1b[0m\n" +
+		"\nSummary: no\nfindings\n"
+	if out.String() != want {
+		t.Fatalf("wrapped report = %q, want %q", out.String(), want)
+	}
+}
+
+func TestSummaryPluralWarnings(t *testing.T) {
+	if got, want := summary(map[status]int{warn: 2}), "Summary: 2 warnings"; got != want {
+		t.Fatalf("summary = %q, want %q", got, want)
 	}
 }
 

@@ -25,7 +25,7 @@ func ExampleReport_Render() {
 	// WARN  Cache: Directory is missing
 	//       Fix: Run mkdir -p .cache
 	//
-	// Summary: 1 pass, 1 warn
+	// Summary: 1 passed, 1 warning
 }
 
 func ExampleReport_WriteJSON() {
@@ -57,7 +57,7 @@ func ExampleOptions_Render() {
 	//
 	// ✓ PASS  Git: Available
 	//
-	// Summary: 1 pass
+	// Summary: 1 passed
 }
 
 func ExampleProgress() {
