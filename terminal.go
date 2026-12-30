@@ -4,6 +4,7 @@ import (
 	"io"
 	"os"
 	"strings"
+	"syscall"
 
 	"golang.org/x/term"
 )
@@ -15,25 +16,51 @@ type textSettings struct {
 }
 
 func (o Options) settings(w io.Writer) textSettings {
-	width := max(0, o.Width)
-	var color, unicode bool
-	if file, ok := w.(interface{ Fd() uintptr }); ok {
-		fd := file.Fd()
-		if term.IsTerminal(int(fd)) {
-			if width == 0 {
-				width, _, _ = term.GetSize(int(fd))
-			}
-			if !strings.EqualFold(os.Getenv("TERM"), "dumb") {
-				color, unicode = terminalFeatures(fd)
-				color = color && os.Getenv("NO_COLOR") == ""
+	settings := textSettings{
+		width:   max(0, o.Width),
+		color:   o.Color == Always,
+		unicode: o.Unicode == Always,
+	}
+	autoStyle := o.Color == Auto || o.Unicode == Auto
+	if settings.width > 0 && !autoStyle {
+		return settings
+	}
+
+	file, ok := w.(syscall.Conn)
+	if !ok {
+		return settings
+	}
+	conn, err := file.SyscallConn()
+	if err != nil {
+		return settings
+	}
+	// Inspect the descriptor without changing the file's blocking mode.
+	detected := settings
+	if err := conn.Control(func(fd uintptr) {
+		if !term.IsTerminal(int(fd)) {
+			return
+		}
+		if settings.width == 0 {
+			if width, _, err := term.GetSize(int(fd)); err == nil {
+				detected.width = width
 			}
 		}
+		if autoStyle {
+			color, unicode := automaticStyle(terminalFeatures(fd))
+			detected.color = settings.color || o.Color == Auto && color
+			detected.unicode = settings.unicode || o.Unicode == Auto && unicode
+		}
+	}); err != nil {
+		return settings
 	}
-	return textSettings{
-		width:   width,
-		color:   o.Color == Always || o.Color == Auto && color,
-		unicode: o.Unicode == Always || o.Unicode == Auto && unicode,
+	return detected
+}
+
+func automaticStyle(color, unicode bool) (bool, bool) {
+	if strings.EqualFold(os.Getenv("TERM"), "dumb") {
+		return false, false
 	}
+	return color && os.Getenv("NO_COLOR") == "", unicode
 }
 
 func utf8Locale() bool {

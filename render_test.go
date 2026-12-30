@@ -99,11 +99,12 @@ func TestWrappedBoldHeading(t *testing.T) {
 	}
 }
 
-func TestWrappedTitlePreservesSpaceGraphemes(t *testing.T) {
+func TestWrappedTitleGraphemes(t *testing.T) {
 	for _, tc := range []struct {
 		name, title, want string
 		width             int
 	}{
+		{"wide and combining characters", "界界\ne\u0301e\u0301", "界\n界\ne\u0301e\u0301", 2},
 		{"leading space with combining mark", "ab \u0301c", "ab\n \u0301c", 2},
 		{"trailing space with prepend character", "\u0600  ", "\u0600 ", 3},
 	} {

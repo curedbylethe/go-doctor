@@ -7,7 +7,7 @@ description: Set terminal width, color and Unicode symbols, and keep progress on
 
 `d.Render(w)` writes text to an `io.Writer`. Text is the default even when you redirect output. Call `d.WriteJSON(w)` explicitly to produce the [version 1 JSON object](../json-format/#report-object).
 
-`d.Render(w)` uses the zero value of `doctor.Options`. When the writer exposes a terminal, rendering uses the detected width and enables supported styling. Redirects and buffers default to unwrapped text with plain ASCII status labels such as `PASS` and `FAIL`.
+`d.Render(w)` uses the zero value of `doctor.Options`. When a writer provides access to a terminal through `syscall.Conn`, rendering uses the detected width and enables supported styling. Redirects and buffers default to unwrapped text with plain ASCII status labels such as `PASS` and `FAIL`.
 
 Text reports always include status words. Readers can identify each finding without relying on color or symbols. Use short messages to describe the result and fixes to give concrete next steps.
 
