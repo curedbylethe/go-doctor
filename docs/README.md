@@ -1,6 +1,6 @@
 # go-doctor documentation site
 
-Use Node.js 24 and npm. From this directory, install the locked dependencies and start the development server.
+Use Node.js 24 and npm. The production build also requires Go 1.25.0 or newer to run the Go examples against this checkout. From this directory, install the locked dependencies and start the development server.
 
 ```sh
 npm ci
@@ -15,4 +15,4 @@ Build the production site.
 npm run build
 ```
 
-This writes the site and search index to `dist/`, then checks internal links and heading fragments in the generated HTML.
+The build runs the embedded Go examples, compares their output to the documented output, and runs the CLI recipe test. It writes the site and search index to `dist/`, then checks internal links and heading fragments in the generated HTML.

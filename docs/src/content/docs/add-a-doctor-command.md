@@ -3,7 +3,7 @@ title: Add a doctor command
 description: Extend a Go CLI with an environment check and text or JSON output.
 ---
 
-This example adds a `doctor` subcommand to a CLI that already handles `version`. The check looks for `config.toml` in the current directory and reports whether it is a regular file. Run the [install command](../) in your module before adding the code.
+This example adds a `doctor` subcommand to a CLI that already handles `version`. The check looks for `config.toml` in the current directory and reports whether it is a regular file. Follow the [setup instructions](../) in your module before adding the code.
 
 ## Record findings
 
@@ -123,4 +123,4 @@ Summary: 1 passed
 
 Use `./workspace doctor -json > report.json` to write the same findings as JSON. In the scratch module, remove the fixture with `rm config.toml` and rerun either format to see a failed finding and exit code 1.
 
-Use [a fixed width or a separate progress writer](../render-and-route-output/) when integrating with an existing output pipeline.
+Paste the [example test](../test-a-doctor-command/#check-redirected-text) into the same module to check redirected output. Use [a fixed width or a separate progress writer](../render-and-route-output/) when integrating with an existing output pipeline.
