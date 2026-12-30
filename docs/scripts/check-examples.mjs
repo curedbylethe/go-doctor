@@ -9,7 +9,7 @@ const guides = 'docs/src/content/docs/';
 const work = mkdtempSync(join(tmpdir(), 'go-doctor-examples-'));
 
 function blocks(path, languages) {
-  const markdown = readFileSync(new URL(path, root), 'utf8');
+  const markdown = readFileSync(new URL(path, root), 'utf8').replaceAll('\r\n', '\n');
   const fence = '```';
   const pattern = new RegExp(`^${fence}(?:${languages})\\n([\\s\\S]*?)^${fence}$`, 'gm');
   return Array.from(markdown.matchAll(pattern), (match) => match[1]);
