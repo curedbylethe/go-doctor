@@ -41,6 +41,30 @@ jobs:
       - name: Vet Go packages
         run: go vet ./...
 
+  workflow-pins:
+    name: Release workflow pins
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check out release-infra checker
+        uses: actions/checkout@v7
+        with:
+          repository: curedbylethe/release-infra
+          ref: 004677fa478b6c0083966847e4d281fa2a94b370
+          path: release-infra-checker
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: npm ci --ignore-scripts --prefix release-infra-checker
+      - name: Validate release workflow pins
+        run: |
+          find .github/workflows -type f \( -name '*.yml' -o -name '*.yaml' \) \
+            -exec node release-infra-checker/scripts/check-workflow-pins.mjs {} +
+
   docs:
     name: Compatibility and documentation
     runs-on: ubuntu-latest
