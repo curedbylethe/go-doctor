@@ -99,6 +99,26 @@ func TestWrappedBoldHeading(t *testing.T) {
 	}
 }
 
+func TestWrappedTitlePreservesSpaceGraphemes(t *testing.T) {
+	for _, tc := range []struct {
+		name, title, want string
+		width             int
+	}{
+		{"leading space with combining mark", "ab \u0301c", "ab\n \u0301c", 2},
+		{"trailing space with prepend character", "\u0600  ", "\u0600 ", 3},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out strings.Builder
+			if err := (Options{Width: tc.width, Color: Never}).Render(&out, New(tc.title)); err != nil {
+				t.Fatal(err)
+			}
+			if title, _, _ := strings.Cut(out.String(), "\n\n"); title != tc.want {
+				t.Fatalf("rendered title = %q, want %q", title, tc.want)
+			}
+		})
+	}
+}
+
 func TestSummaryPluralWarnings(t *testing.T) {
 	if got, want := summary(map[status]int{warn: 2}), "Summary: 2 warnings"; got != want {
 		t.Fatalf("summary = %q, want %q", got, want)
