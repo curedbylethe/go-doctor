@@ -68,7 +68,7 @@ func TestZeroReport(t *testing.T) {
 func TestControlsInReportsAndProgress(t *testing.T) {
 	d := doctor.New("\x1b[31mWorkspace\x1b[0m")
 	d.Section("\x1b]0;window title\aTools")
-	d.Warn("\u009b2JGit", "Set\tPATH\r\nthen retry\x00\x7f").
+	d.Warn("\u009b2JGit", "Set\tPATH\r\nthen retry\rcheck\u0085access\x00\x7f").
 		Detail("\x1b]8;;https://example.com\x1b\\Visible link\x1b]8;;\x1b\\").
 		Fix("\u0090device payload\u009cSet \u202dPATH\u202c").
 		Detail("\x1b(0ASCII\x1b(B").
@@ -92,28 +92,28 @@ func TestControlsInReportsAndProgress(t *testing.T) {
 		t.Fatalf("decoded report = %+v", decoded)
 	}
 	f := decoded.Findings[0]
-	if f.Section != "Tools" || f.Name != "Git" || f.Message != "Set PATH\nthen retry" ||
+	if f.Section != "Tools" || f.Name != "Git" || f.Message != "Set PATH\nthen retry\ncheck\naccess" ||
 		strings.Join(f.Details, "|") != "Visible link|ASCII|before\nafter" ||
 		strings.Join(f.Fixes, "|") != "Set PATH" {
-		t.Fatalf("decoded finding = %+v", f)
+		t.Errorf("decoded finding = %+v", f)
 	}
 
 	out.Reset()
 	if err := d.Render(&out); err != nil {
 		t.Fatal(err)
 	}
-	want := "Workspace\n\nTools\nWARN  Git: Set PATH\n      then retry\n" +
+	want := "Workspace\n\nTools\nWARN  Git: Set PATH\n      then retry\n      check\n      access\n" +
 		"      Detail: Visible link\n      Detail: ASCII\n      Detail: before\n      after\n" +
 		"      Fix: Set PATH\n\nSummary: 1 warning\n"
 	if out.String() != want {
-		t.Fatalf("text = %q, want %q", out.String(), want)
+		t.Errorf("text = %q, want %q", out.String(), want)
 	}
 
 	out.Reset()
-	if err := doctor.Progress(&out, "\x1b[1mChecking\x1b[0m\r\naccess\u2028now\x07"); err != nil {
+	if err := doctor.Progress(&out, "\x1b[1mChecking\x1b[0m\raccess\u0085and\r\nwaiting\nfor\u2028a\u2029reply\x07"); err != nil {
 		t.Fatal(err)
 	}
-	if want := "Checking access now\n"; out.String() != want {
+	if want := "Checking access and waiting for a reply\n"; out.String() != want {
 		t.Fatalf("progress = %q, want %q", out.String(), want)
 	}
 }

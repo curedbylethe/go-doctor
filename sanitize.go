@@ -6,8 +6,8 @@ import (
 	"unicode/utf8"
 )
 
-// cleanText keeps line breaks and printable text while removing terminal
-// commands and their payloads. Treat CRLF as a single line break.
+// cleanText keeps printable text and normalizes line breaks to LF while
+// removing terminal commands and their payloads.
 func cleanText(text string) string {
 	var output strings.Builder
 	for len(text) > 0 {
@@ -22,7 +22,10 @@ func cleanText(text string) string {
 			text = consumeControlString(text, true)
 		case r == '\u0090' || r == '\u0098' || r == '\u009e' || r == '\u009f':
 			text = consumeControlString(text, false)
-		case r == '\n' || r == '\u2028' || r == '\u2029':
+		case r == '\r':
+			text = strings.TrimPrefix(text, "\n")
+			fallthrough
+		case r == '\n' || r == '\u0085' || r == '\u2028' || r == '\u2029':
 			output.WriteByte('\n')
 		case r == '\t':
 			output.WriteByte(' ')
