@@ -26,8 +26,8 @@ This repository uses the centralized `curedbylethe/release-infra` pipeline with 
 
 - **`release-it`:** Explicit version selection, version-file updates, release commits, Git tags, and pushes. Version selection never derives from commit types or PR categories.
 - **`git-cliff`:** Renders user-facing `CHANGELOG.md` entries from merged PR metadata collected along first-parent history (`scripts/release_infra/pr_context.py`).
-- **GoReleaser:** Sole publisher of GitHub Releases, checksums (`SHA256SUMS`), and GoReleaser-managed cask artifacts. Do not call `gh release create` or `gh release edit` to publish releases.
-- **GitHub Actions:** Orchestrates validation, native language builds, smoke tests, GoReleaser publishing, and downstream distribution (Homebrew Formula/Cask tap PRs, npm OIDC publishing).
+- **GoReleaser:** Sole publisher of GitHub Releases, checksums (`SHA256SUMS`), and configured GoReleaser artifacts. Do not call `gh release create` or `gh release edit` to publish releases.
+- **GitHub Actions:** Orchestrates validation, configured builds and smoke tests, GoReleaser publishing, and any configured downstream distribution.
 
 This repository is an importable Go library. Semantic Git tags distribute it through Go modules. Releases publish checksums for the module metadata files and do not build executables, Homebrew formulas, or binary archives.
 
