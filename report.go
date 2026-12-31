@@ -33,6 +33,7 @@ const (
 type findingData struct {
 	Section string   `json:"section,omitempty"`
 	Status  status   `json:"status"`
+	ID      string   `json:"id,omitempty"`
 	Name    string   `json:"name"`
 	Message string   `json:"message"`
 	Details []string `json:"details,omitempty"`
@@ -72,6 +73,15 @@ func (d *Report) add(level status, name, message string) *Finding {
 	return f
 }
 
+// ID sets the finding's optional JSON identifier and returns f for chaining.
+// Each call replaces the previous ID. An empty string clears it. IDs use the
+// same text sanitation as finding names. Callers choose stable IDs and manage
+// duplicates.
+func (f *Finding) ID(id string) *Finding {
+	f.data.ID = cleanText(id)
+	return f
+}
+
 // Detail appends supporting information and returns f for chaining.
 func (f *Finding) Detail(text string) *Finding {
 	f.data.Details = append(f.data.Details, cleanText(text))
@@ -101,7 +111,7 @@ func (d *Report) Render(w io.Writer) error {
 
 // WriteJSON writes a version 1 JSON object followed by a newline. Findings,
 // details and fixes retain insertion order. The findings array is always
-// present, and empty sections, details and fixes are omitted.
+// present, and empty IDs, sections, details and fixes are omitted.
 func (d *Report) WriteJSON(w io.Writer) error {
 	payload := struct {
 		Version  int           `json:"version"`

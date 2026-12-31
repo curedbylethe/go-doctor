@@ -10,6 +10,7 @@ Import `github.com/curedbylethe/go-doctor` and use the package name `doctor`.
 | Start a titled report | `doctor.New(title string) *doctor.Report`. The zero value of `doctor.Report` is an empty, untitled report. |
 | Group subsequent findings | `d.Section(name string)`. Use an empty name to clear the section. |
 | Record a result | `d.Pass(name, message string)`, `d.Warn(name, message string)`, `d.Fail(name, message string)`, `d.Skip(name, message string)`, or `d.Info(name, message string)`. Each returns a `*doctor.Finding`. |
+| Set a finding ID | `f.ID(id string)` sets the identifier for [JSON output](../json-format/#finding-object) and returns the same finding for chaining. |
 | Add context or next steps | `f.Detail(text string)` and `f.Fix(text string)` append entries and return the same finding for chaining. |
 | Check whether a check failed | `d.HasFailures() bool` is true if the report contains a finding recorded with `Fail`. |
 | Write the default text report | `d.Render(w io.Writer) error`. |

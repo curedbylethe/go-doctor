@@ -34,6 +34,7 @@ func TestNarrowReport(t *testing.T) {
 	d := New("Workspace")
 	d.Section("Tools")
 	d.Fail("Git", "Could not read the configuration").
+		ID("tools.git").
 		Detail("Looked in /repo/config\n\nThe file is missing").
 		Fix("Run the setup command")
 	d.Skip("Registry", "Offline")

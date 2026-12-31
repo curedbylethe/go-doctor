@@ -12,9 +12,10 @@
 // Report.WriteJSON writes a version 1 object with version, title and findings
 // fields. Findings appear in insertion order, with an empty array for an empty
 // report. Each finding includes a status (pass, warn, fail, skip or info),
-// name and message. The section field and the details and fixes arrays appear
-// when present. Terminal controls are stripped from report content before
-// either format is written.
+// name and message. The id and section fields and the details and fixes arrays
+// appear when present. Use Finding.ID to set an identifier for JSON consumers.
+// Terminal controls are stripped from report content before either format is
+// written.
 //
 // Rendering, JSON output and Progress return writer errors, including
 // io.ErrShortWrite when the writer accepts only part of the output and

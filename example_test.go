@@ -31,7 +31,7 @@ func ExampleReport_Render() {
 func ExampleReport_WriteJSON() {
 	d := doctor.New("Access check")
 	d.Section("Credentials")
-	d.Fail("Session", "Expired").Fix("Sign in again")
+	d.Fail("Session", "Expired").ID("auth.session").Fix("Sign in again")
 
 	if err := d.WriteJSON(os.Stdout); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -39,7 +39,7 @@ func ExampleReport_WriteJSON() {
 	fmt.Println("Has failures?", d.HasFailures())
 
 	// Output:
-	// {"version":1,"title":"Access check","findings":[{"section":"Credentials","status":"fail","name":"Session","message":"Expired","fixes":["Sign in again"]}]}
+	// {"version":1,"title":"Access check","findings":[{"section":"Credentials","status":"fail","id":"auth.session","name":"Session","message":"Expired","fixes":["Sign in again"]}]}
 	// Has failures? true
 }
 
