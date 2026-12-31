@@ -3,10 +3,10 @@ title: Add a doctor command
 description: Extend a Go CLI with an environment check and text or JSON output.
 ---
 
-This example adds a `doctor` subcommand to a CLI that already handles `version`. The check looks for `config.toml` in the current directory and reports whether it is a regular file. In your existing CLI module, install the development version from `main`:
+This example adds a `doctor` subcommand to a CLI that already handles `version`. The check looks for `config.toml` in the current directory and reports whether it is a regular file. In your existing CLI module, install go-doctor:
 
 ```sh
-go get github.com/curedbylethe/go-doctor@main
+go get github.com/curedbylethe/go-doctor@v0.1.0
 ```
 
 ## Record findings
@@ -19,13 +19,13 @@ Each of `d.Pass(name, message)`, `d.Warn(name, message)`, `d.Fail(name, message)
 
 Save this complete example as `main.go` in a scratch module, or adapt the `doctor` case and `runDoctor` to your own CLI.
 
-To create the scratch module, open a new directory, initialize a module, and install the development version from `main`:
+To create the scratch module, open a new directory, initialize a module, and install go-doctor:
 
 ```sh
 mkdir workspace
 cd workspace
 go mod init example.com/workspace
-go get github.com/curedbylethe/go-doctor@main
+go get github.com/curedbylethe/go-doctor@v0.1.0
 ```
 
 This CLI defaults to text, sends progress and errors to stderr, and chooses exit code 1 for failed checks or write errors. A warning, skip, or informational finding alone leaves `d.HasFailures()` false.

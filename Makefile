@@ -1,6 +1,6 @@
 export GOTOOLCHAIN := local
 
-.PHONY: verify verify-go verify-compatibility verify-docs verify-prose
+.PHONY: verify verify-go verify-compatibility verify-docs verify-prose screenshot
 
 verify: verify-compatibility verify-go verify-docs verify-prose
 
@@ -18,3 +18,6 @@ verify-docs:
 
 verify-prose:
 	sh scripts/check-prose.sh
+
+screenshot:
+	node docs/scripts/check-examples.mjs --screenshot
