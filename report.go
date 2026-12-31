@@ -23,11 +23,12 @@ type Finding struct {
 type status string
 
 const (
-	pass status = "pass"
-	warn status = "warn"
-	fail status = "fail"
-	skip status = "skip"
-	info status = "info"
+	pass    status = "pass"
+	warn    status = "warn"
+	fail    status = "fail"
+	unknown status = "unknown"
+	skip    status = "skip"
+	info    status = "info"
 )
 
 type findingData struct {
@@ -59,7 +60,11 @@ func (d *Report) Warn(name, message string) *Finding { return d.add(warn, name, 
 // Fail records a failed check and returns its finding.
 func (d *Report) Fail(name, message string) *Finding { return d.add(fail, name, message) }
 
-// Skip records a skipped check and returns its finding.
+// Unknown records an attempted check that could not determine the result and
+// returns its finding.
+func (d *Report) Unknown(name, message string) *Finding { return d.add(unknown, name, message) }
+
+// Skip records a check that did not run and returns its finding.
 func (d *Report) Skip(name, message string) *Finding { return d.add(skip, name, message) }
 
 // Info records an informational result and returns its finding.
@@ -95,9 +100,14 @@ func (f *Finding) Fix(text string) *Finding {
 }
 
 // HasFailures reports whether any finding was recorded with Fail.
-func (d *Report) HasFailures() bool {
+func (d *Report) HasFailures() bool { return d.hasStatus(fail) }
+
+// HasUnknowns reports whether any finding was recorded with Unknown.
+func (d *Report) HasUnknowns() bool { return d.hasStatus(unknown) }
+
+func (d *Report) hasStatus(level status) bool {
 	for _, f := range d.findings {
-		if f.data.Status == fail {
+		if f.data.Status == level {
 			return true
 		}
 	}
@@ -109,9 +119,10 @@ func (d *Report) Render(w io.Writer) error {
 	return (Options{}).Render(w, d)
 }
 
-// WriteJSON writes a version 1 JSON object followed by a newline. Findings,
-// details and fixes retain insertion order. The findings array is always
-// present, and empty IDs, sections, details and fixes are omitted.
+// WriteJSON writes a JSON object followed by a newline. Reports containing
+// an Unknown finding use version 2. All other reports use version 1.
+// Findings, details and fixes retain insertion order. The findings array
+// is always present, and empty IDs, sections, details and fixes are omitted.
 func (d *Report) WriteJSON(w io.Writer) error {
 	payload := struct {
 		Version  int           `json:"version"`
@@ -120,6 +131,9 @@ func (d *Report) WriteJSON(w io.Writer) error {
 	}{Version: 1, Title: d.title, Findings: make([]findingData, len(d.findings))}
 	for i, f := range d.findings {
 		payload.Findings[i] = f.data
+		if f.data.Status == unknown {
+			payload.Version = 2
+		}
 	}
 	data, err := json.Marshal(payload)
 	if err != nil {

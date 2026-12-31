@@ -138,4 +138,6 @@ Summary: 1 passed
 
 Use `./workspace doctor -json > report.json` to write the same findings as JSON. In the scratch module, remove the fixture with `rm config.toml` and rerun either format to see a failed finding and exit code 1.
 
+If an attempted check can end without a result, see [how to record an inconclusive result and choose an exit code](../go-api/#choose-a-status).
+
 Paste the [example test](../test-a-doctor-command/#check-redirected-text) into the same module to check redirected output. Use [a fixed width or a separate progress writer](../render-and-route-output/) when integrating with an existing output pipeline.

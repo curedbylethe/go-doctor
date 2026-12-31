@@ -37,8 +37,9 @@ func TestNarrowReport(t *testing.T) {
 		ID("tools.git").
 		Detail("Looked in /repo/config\n\nThe file is missing").
 		Fix("Run the setup command")
+	d.Unknown("Control socket", "Timed out")
 	d.Skip("Registry", "Offline")
-	for _, width := range []int{1, 2, 8, 14, 16, 40} {
+	for _, width := range []int{1, 2, 8, 9, 18, 19, 40} {
 		var out strings.Builder
 		if err := (Options{Width: width, Unicode: Always, Color: Never}).Render(&out, d); err != nil {
 			t.Fatal(err)
@@ -49,10 +50,11 @@ func TestNarrowReport(t *testing.T) {
 			}
 		}
 		if width == 40 {
-			const want = "Workspace\n\nTools\n× FAIL  Git: Could not read the\n" +
-				"        configuration\n        Detail: Looked in /repo/config\n\n" +
-				"        The file is missing\n        Fix: Run the setup command\n" +
-				"– SKIP  Registry: Offline\n\nSummary: 1 failed, 1 skipped\n"
+			const want = "Workspace\n\nTools\n× FAIL     Git: Could not read the\n" +
+				"           configuration\n           Detail: Looked in /repo/\n           config\n\n" +
+				"           The file is missing\n           Fix: Run the setup command\n" +
+				"? UNKNOWN  Control socket: Timed out\n" +
+				"– SKIP     Registry: Offline\n\nSummary: 1 failed, 1 unknown, 1 skipped\n"
 			if out.String() != want {
 				t.Errorf("40-column render = %q, want %q", out.String(), want)
 			}
@@ -66,22 +68,23 @@ func TestExplicitModes(t *testing.T) {
 	d := New("Workspace")
 	d.Section("Tools")
 	d.Pass("Git", "Available")
+	d.Unknown("Control socket", "Timed out")
 	const plainHeading = "Workspace\n\nTools\n"
 	const boldHeading = "\x1b[1mWorkspace\x1b[0m\n\n\x1b[1mTools\x1b[0m\n"
 	for _, tc := range []struct {
 		options Options
 		want    string
 	}{
-		{Options{}, plainHeading + "PASS  Git: Available"},
-		{Options{Color: Never, Unicode: Always}, plainHeading + "✓ PASS  Git: Available"},
-		{Options{Color: Always, Unicode: Never}, boldHeading + "\x1b[32mPASS\x1b[0m  Git: Available"},
-		{Options{Color: Always, Unicode: Always}, boldHeading + "\x1b[32m✓ PASS\x1b[0m  Git: Available"},
+		{Options{}, plainHeading + "PASS     Git: Available\nUNKNOWN  Control socket: Timed out"},
+		{Options{Color: Never, Unicode: Always}, plainHeading + "✓ PASS     Git: Available\n? UNKNOWN  Control socket: Timed out"},
+		{Options{Color: Always, Unicode: Never}, boldHeading + "\x1b[32mPASS\x1b[0m     Git: Available\n\x1b[35mUNKNOWN\x1b[0m  Control socket: Timed out"},
+		{Options{Color: Always, Unicode: Always}, boldHeading + "\x1b[32m✓ PASS\x1b[0m     Git: Available\n\x1b[35m? UNKNOWN\x1b[0m  Control socket: Timed out"},
 	} {
 		var out strings.Builder
 		if err := tc.options.Render(&out, d); err != nil {
 			t.Fatal(err)
 		}
-		if want := tc.want + "\n\nSummary: 1 passed\n"; out.String() != want {
+		if want := tc.want + "\n\nSummary: 1 passed, 1 unknown\n"; out.String() != want {
 			t.Errorf("%+v output = %q, want %q", tc.options, out.String(), want)
 		}
 	}
@@ -121,8 +124,8 @@ func TestWrappedTitleGraphemes(t *testing.T) {
 	}
 }
 
-func TestSummaryPluralWarnings(t *testing.T) {
-	if got, want := summary(map[status]int{warn: 2}), "Summary: 2 warnings"; got != want {
+func TestSummaryMultipleFindings(t *testing.T) {
+	if got, want := summary(map[status]int{warn: 2, unknown: 2}), "Summary: 2 warnings, 2 unknown"; got != want {
 		t.Fatalf("summary = %q, want %q", got, want)
 	}
 }
