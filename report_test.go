@@ -72,7 +72,7 @@ func TestControlsInReportsAndProgress(t *testing.T) {
 		Detail("\x1b]8;;https://example.com\x1b\\Visible link\x1b]8;;\x1b\\").
 		Fix("\u0090device payload\u009cSet \u202dPATH\u202c").
 		Detail("\x1b(0ASCII\x1b(B").
-		Detail("before\x1b_private payload\nafter")
+		Detail("before\x1b_private payload\rafter")
 
 	var out bytes.Buffer
 	if err := d.WriteJSON(&out); err != nil {
@@ -115,6 +115,31 @@ func TestControlsInReportsAndProgress(t *testing.T) {
 	}
 	if want := "Checking access and waiting for a reply\n"; out.String() != want {
 		t.Fatalf("progress = %q, want %q", out.String(), want)
+	}
+
+	for _, sep := range []string{"\r", "\n", "\r\n", "\u0085", "\u2028", "\u2029"} {
+		r := doctor.New("T")
+		r.Pass("N", "M").Detail("before\x1b_private payload" + sep + "after")
+		out.Reset()
+		if err := r.WriteJSON(&out); err != nil {
+			t.Fatal(err)
+		}
+		var got struct {
+			Findings []struct{ Details []string }
+		}
+		if err := json.Unmarshal(out.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		if len(got.Findings) != 1 || len(got.Findings[0].Details) != 1 || got.Findings[0].Details[0] != "before\nafter" {
+			t.Errorf("sep %q: decoded = %+v, want detail %q", sep, got, "before\nafter")
+		}
+		out.Reset()
+		if err := doctor.Progress(&out, "before\x1b_private payload"+sep+"after"); err != nil {
+			t.Fatal(err)
+		}
+		if want := "before after\n"; out.String() != want {
+			t.Errorf("sep %q: progress = %q, want %q", sep, out.String(), want)
+		}
 	}
 }
 

@@ -73,7 +73,7 @@ func consumeControlString(text string, osc bool) string {
 	for len(text) > 0 {
 		r, size := utf8.DecodeRuneInString(text)
 		switch {
-		case r == '\n':
+		case r == '\r' || r == '\n' || r == '\u0085' || r == '\u2028' || r == '\u2029':
 			return text
 		case r == '\u009c' || r == '\a' && osc:
 			return text[size:]
