@@ -5,6 +5,8 @@ description: Look up report, finding, rendering, and progress operations.
 
 Import `github.com/curedbylethe/go-doctor` and use the package name `doctor`.
 
+`Finding.ID`, `Report.Unknown`, and `Report.HasUnknowns` require go-doctor v0.2.0 or a development revision that includes these methods.
+
 | Task | Operation |
 | --- | --- |
 | Start a titled report | `doctor.New(title string) *doctor.Report`. The zero value of `doctor.Report` is an empty, untitled report. |
