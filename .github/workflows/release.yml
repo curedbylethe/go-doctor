@@ -29,3 +29,4 @@ jobs:
       tag: ${{ inputs.tag || github.ref_name }}
       release_infra_ref: 004677fa478b6c0083966847e4d281fa2a94b370
       goreleaser_config: .goreleaser.yaml
+      go_version_file: go.mod

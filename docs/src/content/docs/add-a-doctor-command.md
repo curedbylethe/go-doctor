@@ -17,7 +17,18 @@ Each of `d.Pass(name, message)`, `d.Warn(name, message)`, `d.Fail(name, message)
 
 ## Wire the command
 
-Save this complete example as `main.go` in a scratch module, or adapt the `doctor` case and `runDoctor` to your own CLI. This CLI defaults to text, sends progress and errors to stderr, and chooses exit code 1 for failed checks or write errors. A warning, skip, or informational finding alone leaves `d.HasFailures()` false.
+Save this complete example as `main.go` in a scratch module, or adapt the `doctor` case and `runDoctor` to your own CLI.
+
+To create the scratch module, open a new directory, initialize a module, and install the development version from `main`:
+
+```sh
+mkdir workspace
+cd workspace
+go mod init example.com/workspace
+go get github.com/curedbylethe/go-doctor@main
+```
+
+This CLI defaults to text, sends progress and errors to stderr, and chooses exit code 1 for failed checks or write errors. A warning, skip, or informational finding alone leaves `d.HasFailures()` false.
 
 ```go
 package main

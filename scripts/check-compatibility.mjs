@@ -23,9 +23,7 @@ for (const { Path, Version, Indirect } of mod.Require ?? []) {
   }
 }
 for (const { Old } of mod.Replace ?? []) {
-  if (approved.has(Old.Path)) {
-    problems.push(`Remove the replacement for ${Old.Path} from go.mod.`);
-  }
+  problems.push(`Remove the replace directive for ${Old.Path} from go.mod; replace directives are not allowed.`);
 }
 
 for (const problem of problems) {
