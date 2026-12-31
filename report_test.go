@@ -44,6 +44,33 @@ func TestReportJSON(t *testing.T) {
 	}
 }
 
+func TestFindingID(t *testing.T) {
+	d := doctor.New("Local health")
+	d.Section("Network")
+	listener := d.Warn("Loopback listener", "Unavailable")
+	if got := listener.ID("old").ID("\x1b[31mproxy.listener\x1b[0m").Detail("Local proxy").Fix("Start the proxy"); got != listener {
+		t.Fatal("chaining changed the finding handle")
+	}
+	d.Section("Browser")
+	d.Warn("Browser proxy listener", "Unavailable").ID("proxy.listener")
+	d.Pass("Config", "Found").ID("config").ID("")
+	if d.HasFailures() {
+		t.Fatal("HasFailures reported a failure for findings with IDs and no Fail")
+	}
+
+	var got bytes.Buffer
+	if err := d.WriteJSON(&got); err != nil {
+		t.Fatal(err)
+	}
+	const want = `{"version":1,"title":"Local health","findings":[` +
+		`{"section":"Network","status":"warn","id":"proxy.listener","name":"Loopback listener","message":"Unavailable","details":["Local proxy"],"fixes":["Start the proxy"]},` +
+		`{"section":"Browser","status":"warn","id":"proxy.listener","name":"Browser proxy listener","message":"Unavailable"},` +
+		`{"section":"Browser","status":"pass","name":"Config","message":"Found"}]}` + "\n"
+	if got.String() != want {
+		t.Fatalf("JSON = %s\nwant %s", got.String(), want)
+	}
+}
+
 func TestZeroReport(t *testing.T) {
 	var d doctor.Report
 	if d.HasFailures() {
@@ -180,7 +207,7 @@ func TestRedirectedReport(t *testing.T) {
 	t.Setenv("NO_COLOR", "")
 	d := doctor.New("Workspace")
 	message := strings.Repeat("long diagnostic message ", 12) + "end"
-	d.Warn("Cache", message)
+	d.Warn("Cache", message).ID("workspace.cache")
 	d.Section("Network")
 	d.Skip("Registry", "Offline")
 	d.Section("")
