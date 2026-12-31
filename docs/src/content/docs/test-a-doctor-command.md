@@ -12,6 +12,7 @@ package main
 
 import (
 	"bytes"
+	"encoding/json"
 	"os"
 	"strings"
 	"testing"
@@ -34,6 +35,34 @@ func TestDoctorText(t *testing.T) {
 	}
 	if got, want := stderr.String(), "Checking configuration\n"; got != want {
 		t.Errorf("stderr = %q, want %q", got, want)
+	}
+}
+
+func TestDoctorJSONMissingConfig(t *testing.T) {
+	t.Chdir(t.TempDir())
+
+	var stdout, stderr bytes.Buffer
+	if code := run([]string{"doctor", "-json"}, &stdout, &stderr); code != 1 {
+		t.Fatalf("exit code = %d, stdout = %q, stderr = %q", code, stdout.String(), stderr.String())
+	}
+	if got, want := stderr.String(), "Checking configuration\n"; got != want {
+		t.Errorf("stderr = %q, want %q", got, want)
+	}
+	var report struct {
+		Findings []struct {
+			Status  string `json:"status"`
+			Name    string `json:"name"`
+			Message string `json:"message"`
+		} `json:"findings"`
+	}
+	if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
+		t.Fatalf("stdout = %q, decode JSON: %v", stdout.String(), err)
+	}
+	if len(report.Findings) != 1 {
+		t.Fatalf("findings = %+v, want one failed finding", report.Findings)
+	}
+	if f := report.Findings[0]; f.Status != "fail" || f.Name != "Config file" || f.Message != "Missing" {
+		t.Errorf("finding = %+v, want fail Config file Missing", f)
 	}
 }
 ```
