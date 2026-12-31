@@ -1,0 +1,15 @@
+{
+  "name": "go-doctor-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "node scripts/check-examples.mjs && astro build && node scripts/check-links.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/markdown-remark": "^7.3.0",
+    "@astrojs/starlight": "^0.43.4",
+    "astro": "^7.2.10",
+    "parse5": "^8.0.0"
+  }
+}

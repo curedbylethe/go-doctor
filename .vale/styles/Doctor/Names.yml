@@ -1,0 +1,9 @@
+extends: substitution
+message: "Use '%s' instead of '%s'."
+level: warning
+ignorecase: false
+swap:
+  Github: GitHub
+  Golang: Go
+  MacOS: macOS
+  Json: JSON
