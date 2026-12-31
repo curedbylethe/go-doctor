@@ -43,6 +43,35 @@ func ExampleReport_WriteJSON() {
 	// Has failures? true
 }
 
+func ExampleReport_Unknown() {
+	d := doctor.New("Local health")
+	d.Unknown("Control socket", "Timed out waiting for status")
+	d.Skip("Listener", "Requires the proxy address")
+
+	if err := d.Render(os.Stdout); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		return
+	}
+
+	exitCode := 0
+	switch {
+	case d.HasFailures():
+		exitCode = 1
+	case d.HasUnknowns():
+		exitCode = 3
+	}
+	fmt.Println("Exit code:", exitCode)
+
+	// Output:
+	// Local health
+	//
+	// UNKNOWN  Control socket: Timed out waiting for status
+	// SKIP     Listener: Requires the proxy address
+	//
+	// Summary: 1 unknown, 1 skipped
+	// Exit code: 3
+}
+
 func ExampleOptions_Render() {
 	d := doctor.New("Workspace check")
 	d.Pass("Git", "Available")

@@ -9,7 +9,10 @@ description: Check the development version policy, the JSON schema contract, and
 
 ## JSON schema versions
 
-The report's `version` field identifies the [JSON schema](../json-format/#report-object) independently of the Go module version. JSON version 1 can gain optional fields while preserving the names, types, and meanings of existing fields. Consumers should tolerate unfamiliar fields in a known schema version and check the version before decoding fields they depend on. Breaking schema changes require a new schema version.
+The report's `version` field identifies the [JSON schema](../json-format/#report-object) independently of the Go module version. A known version can gain optional fields while preserving the names, types, and meanings of existing fields. Consumers should tolerate unfamiliar fields in a known version. Breaking schema changes, including additions to the closed status list, require a new version.
+
+The writer uses version 2 for reports with an `unknown` finding and version 1
+for all other reports. See [how to read both versions](../json-format/#read-both-versions).
 
 ## Minimum Go version
 

@@ -1,6 +1,6 @@
 ---
 title: JSON report format
-description: Read the version 1 JSON object and ordered findings.
+description: Read versioned JSON reports and their ordered findings.
 ---
 
 Call `d.WriteJSON(w)` to write one JSON object followed by a newline. Send progress and diagnostic messages to a separate writer so a consumer can decode stdout directly.
@@ -9,7 +9,7 @@ Call `d.WriteJSON(w)` to write one JSON object followed by a newline. Send progr
 
 | Field | Type | Value |
 | --- | --- | --- |
-| `version` | number | `1` |
+| `version` | number | `2` when any finding has status `unknown`. Otherwise `1`. |
 | `title` | string | The report title, or an empty string for an untitled report. |
 | `findings` | array | Findings in insertion order. An empty report writes `[]`. |
 
@@ -18,7 +18,7 @@ Call `d.WriteJSON(w)` to write one JSON object followed by a newline. Send progr
 | Field | Type | Value |
 | --- | --- | --- |
 | `section` | string | The section active when the finding was added. Omitted when empty. |
-| `status` | string | `pass`, `warn`, `fail`, `skip`, or `info`. |
+| `status` | string | Version 1 accepts only `pass`, `warn`, `fail`, `skip`, and `info`. Version 2 also accepts `unknown`. |
 | `id` | string | The identifier set by `f.ID(id)`. Omitted when empty after sanitation. |
 | `name` | string | The check name. |
 | `message` | string | The result message. |
@@ -28,6 +28,18 @@ Call `d.WriteJSON(w)` to write one JSON object followed by a newline. Send progr
 Choose an ID that stays the same when you change a finding's name or section. Multiple findings may share an ID. Each call to `ID` replaces the previous value. Pass `""` to clear it.
 
 Report content is stripped of terminal controls before rendering or JSON encoding. The decoded JSON strings are also free of those controls. Ordinary line breaks can still appear in decoded report text.
+
+## Read both versions
+
+Read `version` before validating findings. Keep the existing status list for
+version 1 and accept `unknown` in version 2. Both versions use the fields
+listed above. Report an unsupported schema version if your consumer cannot
+decode it. Reports without `unknown` continue to use version 1, so a consumer
+can receive either version from the same CLI.
+
+An `unknown` result means the CLI attempted a check and could not determine its
+outcome. A `skip` means the CLI did not run the check. A `fail` means the check
+found an unmet condition.
 
 ## Example
 

@@ -88,7 +88,7 @@ Both `Render` and `WriteJSON` accept any `io.Writer`.
   `NO_COLOR` disables color and bold headings.
 - **Files and pipes.** Run `go run . > report.txt` to get unwrapped text
   with plain status labels and no terminal styling.
-- **Scripts.** Use `d.WriteJSON(os.Stdout)` for a version 1 JSON report.
+- **Scripts.** Use `d.WriteJSON(os.Stdout)` for a versioned JSON report.
   Send progress to stderr with `doctor.Progress(os.Stderr, message)` so
   scripts can read stdout directly.
 

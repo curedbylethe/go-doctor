@@ -28,6 +28,9 @@ func TestReportJSON(t *testing.T) {
 	if !d.HasFailures() {
 		t.Fatal("HasFailures did not report the failed session")
 	}
+	if d.HasUnknowns() {
+		t.Fatal("HasUnknowns reported an unknown without a call to Unknown")
+	}
 	if got := git.Detail("Version 2").Fix("Set PATH").Detail("Location known").Fix("Restart shell"); got != git {
 		t.Fatal("chaining changed the finding handle")
 	}
@@ -71,10 +74,37 @@ func TestFindingID(t *testing.T) {
 	}
 }
 
+func TestUnknownReportJSON(t *testing.T) {
+	d := doctor.New("Local health")
+	d.Section("Proxy")
+	d.Unknown("Control socket", "Timed out waiting for status").
+		ID("proxy.control").Detail("No reply from the proxy").Fix("Retry the query")
+	if !d.HasUnknowns() || d.HasFailures() {
+		t.Fatal("unknown finding should count as unknown only")
+	}
+	d.Skip("Listener", "Requires the proxy address")
+	d.Fail("Config file", "Missing")
+	if !d.HasUnknowns() || !d.HasFailures() {
+		t.Fatal("mixed report should have both unknowns and failures")
+	}
+
+	var out bytes.Buffer
+	if err := d.WriteJSON(&out); err != nil {
+		t.Fatal(err)
+	}
+	const want = `{"version":2,"title":"Local health","findings":[{"section":"Proxy","status":"unknown","id":"proxy.control","name":"Control socket","message":"Timed out waiting for status","details":["No reply from the proxy"],"fixes":["Retry the query"]},{"section":"Proxy","status":"skip","name":"Listener","message":"Requires the proxy address"},{"section":"Proxy","status":"fail","name":"Config file","message":"Missing"}]}` + "\n"
+	if got := out.String(); got != want {
+		t.Fatalf("JSON = %s\nwant %s", got, want)
+	}
+}
+
 func TestZeroReport(t *testing.T) {
 	var d doctor.Report
 	if d.HasFailures() {
 		t.Fatal("empty report has failures")
+	}
+	if d.HasUnknowns() {
+		t.Fatal("empty report has unknowns")
 	}
 	var out bytes.Buffer
 	if err := d.WriteJSON(&out); err != nil {
@@ -209,6 +239,7 @@ func TestRedirectedReport(t *testing.T) {
 	message := strings.Repeat("long diagnostic message ", 12) + "end"
 	d.Warn("Cache", message).ID("workspace.cache")
 	d.Section("Network")
+	d.Unknown("Control socket", "Timed out waiting for status")
 	d.Skip("Registry", "Offline")
 	d.Section("")
 	d.Info("Profile", "Default")
@@ -228,8 +259,9 @@ func TestRedirectedReport(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := "Workspace\n\nWARN  Cache: " + message +
-		"\n\nNetwork\nSKIP  Registry: Offline\n\nINFO  Profile: Default\n\nSummary: 1 warning, 1 skipped, 1 info\n"
+	want := "Workspace\n\nWARN     Cache: " + message +
+		"\n\nNetwork\nUNKNOWN  Control socket: Timed out waiting for status\nSKIP     Registry: Offline\n" +
+		"\nINFO     Profile: Default\n\nSummary: 1 warning, 1 unknown, 1 skipped, 1 info\n"
 	if string(got) != want {
 		t.Fatalf("redirected text = %q, want %q", got, want)
 	}

@@ -47,6 +47,14 @@ func (o Options) Render(w io.Writer, d *Report) error {
 		r.styledLine(d.title, settings.color, ansiBold)
 	}
 
+	labelColumn := 6
+	if d.HasUnknowns() {
+		labelColumn = len(statusLooks[unknown].label) + 2
+	}
+	if settings.unicode {
+		labelColumn += 2
+	}
+
 	var section string
 	counts := make(map[status]int)
 	for i, f := range d.findings {
@@ -64,10 +72,8 @@ func (o Options) Render(w io.Writer, d *Report) error {
 		counts[finding.Status]++
 		appearance := statusLooks[finding.Status]
 		label := appearance.label
-		labelColumn := 6
 		if settings.unicode {
 			label = appearance.symbol + " " + label
-			labelColumn = 8
 		}
 		text := findingText(finding)
 		if text == "" || r.width > 0 && r.width < labelColumn+8 {
@@ -100,11 +106,12 @@ type statusLook struct {
 }
 
 var statusLooks = map[status]statusLook{
-	pass: {"PASS", "✓", "32"},
-	warn: {"WARN", "!", "33"},
-	fail: {"FAIL", "×", "31"},
-	skip: {"SKIP", "–", "90"},
-	info: {"INFO", "ℹ", "36"},
+	pass:    {"PASS", "✓", "32"},
+	warn:    {"WARN", "!", "33"},
+	fail:    {"FAIL", "×", "31"},
+	unknown: {"UNKNOWN", "?", "35"},
+	skip:    {"SKIP", "–", "90"},
+	info:    {"INFO", "ℹ", "36"},
 }
 
 func findingText(f findingData) string {
@@ -127,6 +134,7 @@ func summary(counts map[status]int) string {
 		{pass, "passed"},
 		{warn, "warning"},
 		{fail, "failed"},
+		{unknown, "unknown"},
 		{skip, "skipped"},
 		{info, "info"},
 	} {

@@ -5,11 +5,15 @@ description: Set terminal width, color and Unicode symbols, and keep progress on
 
 ## Choose the report format
 
-`d.Render(w)` writes text to an `io.Writer`. Text is the default even when you redirect output. Call `d.WriteJSON(w)` explicitly to produce the [version 1 JSON object](../json-format/#report-object).
+`d.Render(w)` writes text to an `io.Writer`. Text is the default even when you redirect output. Call `d.WriteJSON(w)` explicitly to produce a [versioned JSON object](../json-format/#report-object).
 
 `d.Render(w)` uses the zero value of `doctor.Options`. When a writer provides access to a terminal through `syscall.Conn`, rendering uses the detected width and enables supported styling. Redirects and buffers default to unwrapped text with plain ASCII status labels such as `PASS` and `FAIL`.
 
 Text reports always include status words. Readers can identify each finding without relying on color or symbols. Use short messages to describe the result and fixes to give concrete next steps.
+
+An inconclusive check appears as `UNKNOWN` and contributes to the `unknown`
+count in the summary. On narrow terminals, the status label can wrap above the
+finding text.
 
 ## Control width and styling
 
@@ -79,4 +83,4 @@ func main() {
 Checking access
 ```
 
-`d.Render(w)`, `options.Render(w, d)`, `d.WriteJSON(w)`, and `doctor.Progress(w, message)` return errors. A short write without an error from the writer returns `io.ErrShortWrite`. Check write errors separately from `d.HasFailures()`, which reports whether you recorded any finding with `Fail`.
+`d.Render(w)`, `options.Render(w, d)`, `d.WriteJSON(w)`, and `doctor.Progress(w, message)` return errors. A short write without an error from the writer returns `io.ErrShortWrite`. Handle write errors before using `d.HasFailures()` or `d.HasUnknowns()` to choose an exit code.
