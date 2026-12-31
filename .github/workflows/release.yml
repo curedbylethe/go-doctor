@@ -20,13 +20,22 @@ concurrency:
 
 jobs:
   publish:
-    uses: curedbylethe/release-infra/.github/workflows/reusable-publish-goreleaser.yml@004677fa478b6c0083966847e4d281fa2a94b370
+    uses: curedbylethe/release-infra/.github/workflows/reusable-publish-goreleaser.yml@74940a3cb61487f0b81b1450c544db612df8cb77
     permissions:
       contents: write
       id-token: write
       attestations: write
     with:
       tag: ${{ inputs.tag || github.ref_name }}
-      release_infra_ref: 004677fa478b6c0083966847e4d281fa2a94b370
+      release_infra_ref: 74940a3cb61487f0b81b1450c544db612df8cb77
       goreleaser_config: .goreleaser.yaml
       go_version_file: go.mod
+
+  verify-module:
+    needs: publish
+    permissions:
+      contents: read
+    uses: curedbylethe/release-infra/.github/workflows/reusable-verify-go-module.yml@74940a3cb61487f0b81b1450c544db612df8cb77
+    with:
+      tag: ${{ needs.publish.outputs.tag }}
+      release_infra_ref: 74940a3cb61487f0b81b1450c544db612df8cb77

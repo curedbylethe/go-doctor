@@ -27,14 +27,14 @@ concurrency:
 jobs:
   prepare:
     if: github.event_name == 'workflow_dispatch'
-    uses: curedbylethe/release-infra/.github/workflows/reusable-prepare-release.yml@004677fa478b6c0083966847e4d281fa2a94b370
+    uses: curedbylethe/release-infra/.github/workflows/reusable-prepare-release.yml@74940a3cb61487f0b81b1450c544db612df8cb77
     permissions:
       contents: write
       pull-requests: write
     with:
       bump_or_version: ${{ inputs.bump_or_version }}
       mode: pr
-      release_infra_ref: 004677fa478b6c0083966847e4d281fa2a94b370
+      release_infra_ref: 74940a3cb61487f0b81b1450c544db612df8cb77
       dry_run: ${{ inputs.dry_run }}
     secrets:
       RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
@@ -56,13 +56,13 @@ jobs:
 
   tag:
     needs: resolve-release-pr
-    uses: curedbylethe/release-infra/.github/workflows/reusable-tag-release.yml@004677fa478b6c0083966847e4d281fa2a94b370
+    uses: curedbylethe/release-infra/.github/workflows/reusable-tag-release.yml@74940a3cb61487f0b81b1450c544db612df8cb77
     permissions:
       contents: write
     with:
       tag: ${{ needs.resolve-release-pr.outputs.tag }}
       release_commit: ${{ github.event.pull_request.merge_commit_sha }}
       require_release_token: true
-      release_infra_ref: 004677fa478b6c0083966847e4d281fa2a94b370
+      release_infra_ref: 74940a3cb61487f0b81b1450c544db612df8cb77
     secrets:
       RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
